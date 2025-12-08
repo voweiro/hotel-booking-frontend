@@ -23,6 +23,7 @@
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>
       <button id="logoutBtn" class="btn btn-link">Logout</button>
+      <a href="./profile.html">Profile</a>
     </nav>
   </header>
 
@@ -31,6 +32,18 @@
     <div id="reservations" class="grid reservations-grid"></div>
     <p id="emptyMessage" class="muted" style="display:none">No reservations yet.</p>
   </main>
+
+  <div id="reservationModal" class="modal">
+    <div class="modal-content">
+      <h3 id="resvName"></h3>
+      <p id="resvDates" class="muted"></p>
+      <div class="actions" style="display:flex;gap:0.5rem;align-items:center">
+        <a id="viewHotelBtn" class="btn btn-secondary" href="#">View Hotel</a>
+        <button id="cancelReservation" class="btn btn-primary">Cancel Reservation</button>
+        <button id="closeResvModal" class="btn btn-link">Close</button>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="container">

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile | SkyStay</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="nav-brand">SkyStay</div>
+      <button
+        class="hamburger"
+        id="hamburger"
+        aria-label="Menu"
+        aria-expanded="false"
+      >
+        <svg
+          class="hamburger-svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <rect
+            class="bar bar1"
+            x="4"
+            y="6"
+            width="16"
+            height="2"
+            rx="1"
+          ></rect>
+          <rect
+            class="bar bar2"
+            x="4"
+            y="11"
+            width="16"
+            height="2"
+            rx="1"
+          ></rect>
+          <rect
+            class="bar bar3"
+            x="4"
+            y="16"
+            width="16"
+            height="2"
+            rx="1"
+          ></rect>
+        </svg>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="./index.html">Home</a>
+        <a href="./dashboard.html">Dashboard</a>
+        <a href="./profile.html">Profile</a>
+      </nav>
+    </header>
+
+    <main class="container reveal">
+      <h2 class="page-title">Your Profile</h2>
+
+      <form id="profileForm" class="form-card">
+        <h3>Profile Information</h3>
+        <div class="form-grid">
+          <input type="text" id="firstName" placeholder="First name" required />
+          <input type="text" id="lastName" placeholder="Last name" required />
+          <input
+            type="tel"
+            id="phone"
+            placeholder="Phone number"
+            class="col-span-2"
+          />
+          <input
+            type="text"
+            id="username"
+            placeholder="Username"
+            class="col-span-2"
+            required
+          />
+          <input type="email" id="email" placeholder="Email" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+
+      <form id="passwordForm" class="form-card">
+        <h3>Change Password</h3>
+        <div class="form-grid">
+          <input
+            type="password"
+            id="currentPassword"
+            placeholder="Current password"
+            required
+          />
+          <input
+            type="password"
+            id="newPassword"
+            placeholder="New password"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-secondary">Update Password</button>
+      </form>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="column brand">
+            <div class="brand-row">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="3"
+                  y="3"
+                  width="18"
+                  height="18"
+                  rx="3"
+                  stroke="#ffcc00"
+                />
+                <path
+                  d="M8 8h2v2H8V8zm6 0h2v2h-2V8zM8 12h2v2H8v-2zm6 0h2v2h-2v-2zM6 18h12v2H6v-2z"
+                  fill="#ffcc00"
+                />
+              </svg>
+              <span class="brand-name">SkyStay Hotels</span>
+            </div>
+            <p class="muted">
+              Your trusted partner for luxury hotel bookings worldwide.
+            </p>
+          </div>
+          <div class="column">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="./about.html">About Us</a></li>
+              <li><a href="./index.html">Careers</a></li>
+              <li><a href="./index.html">Blog</a></li>
+              <li><a href="./index.html">Press</a></li>
+            </ul>
+          </div>
+          <div class="column">
+            <h4>Support</h4>
+            <ul>
+              <li><a href="./index.html">Help Center</a></li>
+              <li><a href="./contact.html">Contact Us</a></li>
+              <li><a href="./index.html">Privacy Policy</a></li>
+              <li><a href="./index.html">Terms of Service</a></li>
+            </ul>
+          </div>
+          <div class="column">
+            <h4>Follow Us</h4>
+            <div class="social-icons">
+              <a href="#" aria-label="Facebook"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M22 12a10 10 0 1 0-11.6 9.9v-7h-2.3V12h2.3V9.7c0-2.3 1.4-3.6 3.5-3.6 1 0 2 .1 2 .1v2.2h-1.1c-1.1 0-1.5.7-1.5 1.4V12h2.6l-.4 2.9h-2.2v7A10 10 0 0 0 22 12z"
+                  /></svg
+              ></a>
+              <a href="#" aria-label="Twitter"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M22.46 6c-.77.35-1.6.58-2.46.69a4.2 4.2 0 0 0 1.85-2.32 8.4 8.4 0 0 1-2.67 1.02A4.18 4.18 0 0 0 16 5c-2.32 0-4.2 1.88-4.2 4.2 0 .33.04.65.11.96A11.9 11.9 0 0 1 3 6.15a4.2 4.2 0 0 0 1.3 5.6c-.66-.02-1.28-.2-1.83-.5v.05c0 2.05 1.46 3.76 3.4 4.15-.36.1-.75.15-1.15.15-.28 0-.55-.03-.82-.08a4.2 4.2 0 0 0 3.92 2.91A8.39 8.39 0 0 1 2 19.54 11.85 11.85 0 0 0 8.29 21c7.55 0 11.69-6.26 11.69-11.69l-.01-.53A8.36 8.36 0 0 0 22.46 6z"
+                  /></svg
+              ></a>
+              <a href="#" aria-label="Instagram"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm6-1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"
+                  /></svg
+              ></a>
+              <a href="#" aria-label="LinkedIn"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 8.98h3.96V21H3V8.98zM9.02 8.98h3.79v1.64h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4.13v-4.85c0-1.16-.02-2.66-1.62-2.66-1.62 0-1.87 1.27-1.87 2.58V21H9.02V8.98z"
+                  /></svg
+              ></a>
+            </div>
+          </div>
+        </div>
+        <hr class="footer-divider" />
+        <div class="footer-copy">
+          © 2024 SkyStay Hotels. All rights reserved.
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/utils.js"></script>
+    <script type="module" src="./js/api.js"></script>
+    <script type="module" src="./js/auth.js"></script>
+    <script type="module" src="./js/profile.js"></script>
+    <script type="module">
+      window.Utils.initNavbar();
+      window.Utils.initReveal();
+    </script>
+  </body>
+</html>

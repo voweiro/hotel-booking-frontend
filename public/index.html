@@ -24,6 +24,7 @@
       <a href="./login.html">Login</a>
       <a href="./signup.html">Signup</a>
       <a href="./dashboard.html">Dashboard</a>
+      <a href="./profile.html">Profile</a>
     </nav>
   </header>
 
@@ -42,6 +43,11 @@
       <input type="number" id="guests" min="1" value="1" required />
       <button type="submit" class="btn btn-primary">Search</button>
     </form>
+  </section>
+
+  <section class="container reveal">
+    <h2 class="page-title">Popular Hotels</h2>
+    <div id="popularGrid" class="grid hotels-grid"></div>
   </section>
 
   <footer class="footer">
@@ -88,9 +94,19 @@
   </footer>
 
   <script type="module" src="./js/utils.js"></script>
+  <script type="module" src="./js/api.js"></script>
   <script type="module">
     window.Utils.initNavbar()
     window.Utils.initReveal()
+    const checkinInput = document.getElementById('checkin')
+    const checkoutInput = document.getElementById('checkout')
+    try {
+      const today = new Date()
+      const checkinDefault = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7).toISOString().slice(0,10)
+      const checkoutDefault = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 9).toISOString().slice(0,10)
+      if (checkinInput && !checkinInput.value) checkinInput.value = checkinDefault
+      if (checkoutInput && !checkoutInput.value) checkoutInput.value = checkoutDefault
+    } catch {}
     const form = document.getElementById('searchForm')
     form.addEventListener('submit', (e) => {
       e.preventDefault()
@@ -101,6 +117,90 @@
       const params = new URLSearchParams({ city, checkin, checkout, guests })
       window.location.href = `./hotels.html?${params.toString()}`
     })
+
+    const grid = document.getElementById('popularGrid')
+    function setSkeleton(count = 8) {
+      grid.innerHTML = ''
+      for (let i = 0; i < count; i++) {
+        const sk = document.createElement('div')
+        sk.className = 'skeleton skeleton-card'
+        sk.innerHTML = `<div class="media"></div><div class="line"></div><div class="line" style="width:60%"></div>`
+        grid.appendChild(sk)
+      }
+    }
+    function renderStars(value) {
+      const v = Math.round((Number(value) || 0) * 2) / 2
+      const stars = [1,2,3,4,5].map(i => {
+        const diff = v - i
+        const type = diff >= 0 ? 'full' : (diff === -0.5 ? 'half' : 'empty')
+        if (type === 'full') return '<svg class="star" width="16" height="16" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.787 1.401 8.168L12 18.896l-7.335 4.27 1.401-8.168L.132 9.211l8.2-1.193L12 .587z"/></svg>'
+        if (type === 'half') return '<svg class="star" width="16" height="16" viewBox="0 0 24 24"><defs><linearGradient id="grad"><stop offset="50%" stop-color="currentColor"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.787 1.401 8.168L12 18.896l-7.335 4.27 1.401-8.168L.132 9.211l8.2-1.193L12 .587z" fill="url(#grad)"/></svg>'
+        return '<svg class="star" width="16" height="16" viewBox="0 0 24 24"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.787 1.401 8.168L12 18.896l-7.335 4.27 1.401-8.168L.132 9.211l8.2-1.193L12 .587z" opacity="0.3"/></svg>'
+      })
+      return `<span class="rating-stars">${stars.join('')}</span>`
+    }
+    function formatPriceLevel(n) { if (n === undefined || n === null) return ''; const lvl = Math.max(0, Math.min(4, Number(n))); return '$'.repeat(lvl + 1) }
+
+    async function resolveDestination(name) {
+      try {
+        const r = await window.API.RAPIDGET(window.API.buildExternalURL('/v1/hotels/locations', { name, locale: 'en-us' }))
+        const arr = Array.isArray(r) ? r : (r && (r.result || r.data || r.destinations)) || []
+        const first = Array.isArray(arr) ? (arr.find(x => x.dest_type === 'city') || arr[0]) : null
+        return first ? { dest_id: first.dest_id, dest_type: first.dest_type } : null
+      } catch {
+        return null
+      }
+    }
+    async function fetchPhotoByHotelId(hotelId) {
+      try {
+        const r = await window.API.RAPIDGET(window.API.buildExternalURL('/v1/hotels/photos', { hotel_id: hotelId, locale: 'en-us' }))
+        const items = Array.isArray(r) ? r : (r && r.photos) || []
+        const urls = items.map(p => p.url_max || p.url_original || p.url).filter(Boolean)
+        return urls.length ? urls[0] : null
+      } catch (e) {
+        return null
+      }
+    }
+
+    async function loadPopular() {
+      setSkeleton(8)
+      const city = 'Amsterdam'
+      try {
+        const dest = await resolveDestination(city)
+        if (!dest) { grid.innerHTML = `<p class="muted">No destination found for ${city}</p>`; return }
+        const today = new Date()
+        const checkin = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7).toISOString().slice(0,10)
+        const checkout = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 9).toISOString().slice(0,10)
+        const url = window.API.buildExternalURL('/v1/hotels/search', { checkin_date: checkin, checkout_date: checkout, adults_number: 1, dest_id: dest.dest_id, dest_type: dest.dest_type, order_by: 'popularity', locale: 'en-us', units: 'metric', page_number: 0, filter_by_currency: 'USD', room_number: 1 })
+        const res = await window.API.RAPIDGET(url)
+        const hotels = (res && res.result) || []
+        grid.innerHTML = ''
+        hotels.slice(0,8).forEach(h => {
+          const card = document.createElement('div')
+          card.className = 'card hotel-card reveal'
+          const img = 'https://images.unsplash.com/photo-1501117716987-c8e1ecb2102a?q=80&w=1200&auto=format&fit=crop'
+          card.innerHTML = `
+            <img src="${img}" alt="${h.hotel_name || ''}" />
+            <div class="card-body">
+              <div class="name">${h.hotel_name || ''}</div>
+              <div class="meta">
+                <span class="rating">${renderStars((h.class || (h.review_score ? h.review_score / 2 : null)))}${(h.class || h.review_score) ? ` <span class="rating-value">${(h.class || (h.review_score ? Math.round(h.review_score/2*10)/10 : ''))}</span>` : ''}</span>
+                <span class="price">${h.min_total_price !== undefined ? `${h.currency || ''} ${h.min_total_price}` : ''}</span>
+              </div>
+              <div class="actions">
+                <a class="btn btn-secondary" href="./hotel.html?id=${encodeURIComponent(h.hotel_id)}">View Details</a>
+              </div>
+            </div>
+          `
+          grid.appendChild(card)
+          fetchPhotoByHotelId(h.hotel_id).then(src => { if (src) { const imgEl = card.querySelector('img'); if (imgEl) imgEl.src = src } })
+        })
+        window.Utils.initReveal()
+      } catch (e) {
+        grid.innerHTML = `<p class="muted">${e.message}</p>`
+      }
+    }
+    loadPopular()
   </script>
 </body>
 </html>

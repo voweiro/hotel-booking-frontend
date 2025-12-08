@@ -58,6 +58,12 @@ export function initNavbar() {
   window.addEventListener('scroll', onScroll)
   onScroll()
   setActiveNav()
+  const logged = Boolean((typeof localStorage !== 'undefined' && localStorage.getItem('USER')) || (window.Auth && window.Auth.isLoggedIn && window.Auth.isLoggedIn()))
+  const show = (suffix, cond) => { navLinks && navLinks.querySelectorAll(`a[href$="${suffix}"]`).forEach(a => { a.style.display = cond ? '' : 'none' }) }
+  show('dashboard.html', logged)
+  show('profile.html', logged)
+  show('login.html', !logged)
+  show('signup.html', !logged)
 }
 
 export function initReveal() {
