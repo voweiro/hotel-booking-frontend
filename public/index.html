@@ -140,6 +140,8 @@
       return `<span class="rating-stars">${stars.join('')}</span>`
     }
     function formatPriceLevel(n) { if (n === undefined || n === null) return ''; const lvl = Math.max(0, Math.min(4, Number(n))); return '$'.repeat(lvl + 1) }
+    function formatCurrency(amount, currency) { try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format(Number(amount)) } catch { return `${currency || ''} ${amount}` } }
+    function priceInfo(h) { const amt = (h.min_total_price !== undefined && h.min_total_price !== null) ? Number(h.min_total_price) : (h.price_breakdown ? (h.price_breakdown.gross_price ?? h.price_breakdown.all_inclusive_price ?? h.price_breakdown.total_price) : undefined); const curr = h.currency || (h.price_breakdown && h.price_breakdown.currency) || undefined; return { amount: amt !== undefined ? Number(amt) : null, currency: curr } }
 
     async function resolveDestination(name) {
       try {
@@ -179,13 +181,14 @@
           const card = document.createElement('div')
           card.className = 'card hotel-card reveal'
           const img = 'https://images.unsplash.com/photo-1501117716987-c8e1ecb2102a?q=80&w=1200&auto=format&fit=crop'
+          const p = priceInfo(h)
           card.innerHTML = `
-            <img src="${img}" alt="${h.hotel_name || ''}" />
+            <img src="${img}" alt="${h.hotel_name || 'Image not available'}" />
             <div class="card-body">
               <div class="name">${h.hotel_name || ''}</div>
               <div class="meta">
                 <span class="rating">${renderStars((h.class || (h.review_score ? h.review_score / 2 : null)))}${(h.class || h.review_score) ? ` <span class="rating-value">${(h.class || (h.review_score ? Math.round(h.review_score/2*10)/10 : ''))}</span>` : ''}</span>
-                <span class="price">${h.min_total_price !== undefined ? `${h.currency || ''} ${h.min_total_price}` : ''}</span>
+                <span class="price">${p.amount !== null ? formatCurrency(p.amount, p.currency) : ''}</span>
               </div>
               <div class="actions">
                 <a class="btn btn-secondary" href="./hotel.html?id=${encodeURIComponent(h.hotel_id)}">View Details</a>
@@ -193,7 +196,12 @@
             </div>
           `
           grid.appendChild(card)
-          fetchPhotoByHotelId(h.hotel_id).then(src => { if (src) { const imgEl = card.querySelector('img'); if (imgEl) imgEl.src = src } })
+          fetchPhotoByHotelId(h.hotel_id).then(src => {
+            const imgEl = card.querySelector('img')
+            if (!imgEl) return
+            if (src) imgEl.src = src
+            imgEl.onerror = () => { imgEl.src = img; imgEl.alt = 'Image not available' }
+          })
         })
         window.Utils.initReveal()
       } catch (e) {

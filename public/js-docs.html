@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyStay JS Files – Line-by-Line Explanation</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <style>
+    body { padding-bottom: 4rem }
+    .file-section { margin: 1rem 0; border: 1px solid #ececec; border-radius: 8px; }
+    .file-header { padding: 0.75rem 1rem; background: #f7f7f7; font-weight: 600; }
+    .file-content { display: grid; grid-template-columns: minmax(320px, 48%) 1fr; gap: 1rem; padding: 1rem; }
+    pre { margin: 0; background: #fafafa; border: 1px solid #eee; border-radius: 6px; padding: 0.75rem; overflow: auto; }
+    code { white-space: pre; }
+    .explanations { max-height: 60vh; overflow: auto; border: 1px solid #eee; border-radius: 6px; padding: 0.75rem; background: #fff; }
+    .explanations ol { margin: 0; padding-left: 1.25rem; }
+    .explanations li { margin: 0.25rem 0; }
+    .muted { color: #666 }
+    .pill { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 999px; background: #eef; color: #224; font-size: 12px; margin-left: 0.5rem }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-brand">SkyStay</div>
+    <nav class="nav-links" id="navLinks">
+      <a href="./index.html">Home</a>
+      <a href="./hotels.html">Hotels</a>
+      <a href="./dashboard.html">Dashboard</a>
+      <a href="./profile.html">Profile</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">JavaScript Files – Line-by-Line Explanation</h1>
+    <p class="muted">This document explains every line in each JS file in <code>frontend/public/js/</code>, how it works, and why it’s used.</p>
+    <div id="filesHost"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <hr class="footer-divider" />
+      <div class="footer-copy">© 2024 SkyStay Hotels. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script type="module">
+    const files = [
+      'api.js',
+      'auth.js',
+      'booking.js',
+      'dashboard.js',
+      'firestore.js',
+      'hotelDetails.js',
+      'hotels.js',
+      'utils.js',
+      'config.js',
+      'firebase.js',
+      'profile.js',
+    ]
+
+    function match(re, s) { const m = s.match(re); return m ? m.slice(1) : null }
+    function getEndpoint(s) { const m = match(/buildExternalURL\(\s*['\"]([^'\"]+)['\"]/i, s); return m ? m[0] : null }
+    function getParam(s, key) { const re = new RegExp(key + "\s*:\\s*['\"]([^'\"]+)['\"]"); const m = s.match(re); return m ? m[1] : null }
+    function explainLine(line, i, file, lines) {
+      const n = i + 1
+      const l = line
+      const t = l.trim()
+      if (!t) return `Line ${n}: empty line for readability`
+      if (/^import\s+/.test(t)) {
+        const from = match(/from\s+['\"]([^'\"]+)['\"]/i, t)
+        return `Line ${n}: import from ${from ? from[0] : 'module'} – includes functions or values used in ${file}`
+      }
+      if (/^export\s+/.test(t)) return `Line ${n}: export – makes functions/values in ${file} available to other modules`
+      const varDecl = match(/^(const|let|var)\s+([\w$]+)/, t)
+      if (varDecl) {
+        const name = varDecl[1]
+        if (/document\.getElementById\(/.test(t)) {
+          const id = match(/getElementById\(\s*['\"]([^'\"]+)['\"]/i, t)
+          return `Line ${n}: DOM reference '${name}' → element with id '${id ? id[0] : ''}'`
+        }
+        if (/localStorage\./.test(t)) {
+          const key = match(/localStorage\.getItem\(\s*['\"]([^'\"]+)['\"]/i, t)
+          return `Line ${n}: reads localStorage key '${key ? key[0] : ''}'`
+        }
+        return `Line ${n}: declares variable '${name}'`
+      }
+      const funcDecl = match(/^async\s+function\s+([\w$]+)|^function\s+([\w$]+)|^([\w$]+)\s*=\s*\(([^)]*)\)\s*=>\s*\{/i, t)
+      if (funcDecl) {
+        const name = funcDecl[0] || funcDecl[1] || funcDecl[2]
+        return `Line ${n}: defines function '${name}'`
+      }
+      if (/await\s+/.test(t)) return `Line ${n}: awaits a promise – pauses execution until result is ready`
+      if (/fetch\(/.test(t)) return `Line ${n}: HTTP request via fetch – calls backend or external API`
+      if (/RAPIDGET\(/.test(t)) {
+        const ep = getEndpoint(t)
+        const sortType = getParam(t, 'sort_type')
+        return `Line ${n}: RapidAPI call to '${ep || 'external URL'}'${sortType ? ` sorted by ${sortType}` : ''}`
+      }
+      if (/buildExternalURL\(/.test(t)) {
+        const ep = getEndpoint(t)
+        return `Line ${n}: constructs external API URL '${ep || ''}' with query params`
+      }
+      if (/addEventListener\(/.test(t)) {
+        const evt = match(/addEventListener\(\s*['\"]([^'\"]+)['\"]/i, t)
+        return `Line ${n}: attaches '${evt ? evt[0] : ''}' event listener to respond to user actions`
+      }
+      if (/URLSearchParams\(/.test(t)) return `Line ${n}: works with URL parameters for navigation or requests`
+      if (/new\s+Date\(/.test(t)) return `Line ${n}: creates/uses a Date value (check-in/out or formatting)`
+      if (/try\s*\{/.test(t)) return `Line ${n}: starts error-handling block`
+      if (/\}\s*catch\s*\(/.test(t)) return `Line ${n}: handles exceptions gracefully`
+      if (/console\./.test(t)) return `Line ${n}: logs information to console for debugging`
+      if (/IntersectionObserver\(/.test(t)) return `Line ${n}: observes scrolling/intersection to implement infinite scrolling or reveals`
+      if (/Intl\.NumberFormat\(/.test(t)) return `Line ${n}: formats numbers/currency with locale-aware symbols`
+      if (/classList\./.test(t)) return `Line ${n}: toggles CSS classes to change UI state`
+      if (/serverTimestamp\(/.test(t)) return `Line ${n}: Firestore server-side timestamp for consistent createdAt`
+      if (/onSnapshot\(/.test(t)) return `Line ${n}: Firestore real-time listener keeps UI updated without reloads`
+      if (/query\(/.test(t) && /where\(/.test(t)) {
+        const field = match(/where\(\s*['\"]([^'\"]+)['\"]\s*,\s*['\"][^'\"]+['\"]\s*,\s*([^)]+)\)/i, t)
+        return `Line ${n}: Firestore query filters by '${field ? field[0] : 'field'}' equals '${field ? field[1] : 'value'}'`
+      }
+      if (/collection\(\s*db\s*,\s*['\"]([^'\"]+)['\"]/i.test(t)) {
+        const coll = match(/collection\(\s*db\s*,\s*['\"]([^'\"]+)['\"]/i, t)
+        if (/addDoc\(/.test(t)) return `Line ${n}: adds a document to Firestore collection '${coll ? coll[0] : ''}'`
+        if (/getDocs\(/.test(t)) return `Line ${n}: reads documents from Firestore collection '${coll ? coll[0] : ''}'`
+        return `Line ${n}: references Firestore collection '${coll ? coll[0] : ''}'`
+      }
+      if (/doc\(\s*db\s*,\s*['\"][^'\"]+['\"]/i.test(t)) {
+        const parts = match(/doc\(\s*db\s*,\s*['\"]([^'\"]+)['\"]\s*,\s*([^\)]+)\)/i, t)
+        if (/getDoc\(/.test(t)) return `Line ${n}: reads Firestore doc '${parts ? parts[0] : ''}' by id ${parts ? parts[1].trim() : ''}`
+        if (/deleteDoc\(/.test(t)) return `Line ${n}: deletes Firestore doc '${parts ? parts[0] : ''}' by id ${parts ? parts[1].trim() : ''}`
+        if (/setDoc\(/.test(t) || /updateDoc\(/.test(t)) return `Line ${n}: writes Firestore doc '${parts ? parts[0] : ''}'`
+        return `Line ${n}: references Firestore document path '${parts ? parts[0] : ''}'`
+      }
+      if (/signInWithEmailAndPassword\(/.test(t)) return `Line ${n}: Firebase Auth – logs in user with email and password`
+      if (/createUserWithEmailAndPassword\(/.test(t)) return `Line ${n}: Firebase Auth – registers user`
+      if (/updateProfile\(/.test(t)) return `Line ${n}: Firebase Auth – updates display name/profile`
+      if (/signOut\(/.test(t)) return `Line ${n}: Firebase Auth – logs out current user`
+      if (/updatePassword\(/.test(t)) return `Line ${n}: Firebase Auth – changes user password`
+      if (/reauthenticateWithCredential\(/.test(t)) return `Line ${n}: Firebase Auth – verifies identity before sensitive change`
+      if (/EmailAuthProvider\.credential\(/.test(t)) return `Line ${n}: builds email/password credential for reauthentication`
+      if (/localStorage\.setItem\(/.test(t)) {
+        const key = match(/setItem\(\s*['\"]([^'\"]+)['\"]/i, t)
+        return `Line ${n}: persists value in localStorage under key '${key ? key[0] : ''}'`
+      }
+      if (/window\.Utils\./.test(t)) return `Line ${n}: uses shared UI/util helpers (navbar, reveal, toast, etc.)`
+      if (/>/.test(t) && /innerHTML\s*=/.test(lines[i - 1] || '')) return `Line ${n}: part of UI template injected into the page`
+      return `Line ${n}: executes feature logic`
+    }
+
+    async function loadFile(name) {
+      try {
+        const res = await fetch(`./js/${name}`)
+        if (!res.ok) throw new Error(`Failed to load ${name}`)
+        const text = await res.text()
+        return text
+      } catch (e) {
+        return null
+      }
+    }
+
+    async function render() {
+      const host = document.getElementById('filesHost')
+      for (const f of files) {
+        const content = await loadFile(f)
+        const section = document.createElement('section')
+        section.className = 'file-section reveal'
+        const header = document.createElement('div')
+        header.className = 'file-header'
+        header.innerHTML = `${f} <span class="pill">explained line-by-line</span>`
+        const body = document.createElement('div')
+        body.className = 'file-content'
+        const pre = document.createElement('pre')
+        const code = document.createElement('code')
+        const expl = document.createElement('div')
+        expl.className = 'explanations'
+        const ol = document.createElement('ol')
+        if (content) {
+          const lines = content.replace(/\r\n/g, '\n').split('\n')
+          code.textContent = lines.map((ln, i) => String(i + 1).padStart(3, ' ') + '  ' + ln).join('\n')
+          lines.forEach((ln, i) => {
+            const li = document.createElement('li')
+            li.textContent = explainLine(ln, i, f, lines)
+            ol.appendChild(li)
+          })
+        } else {
+          code.textContent = `Unable to fetch ${f}.`
+          const li = document.createElement('li')
+          li.textContent = 'Could not load content for explanation.'
+          ol.appendChild(li)
+        }
+        pre.appendChild(code)
+        expl.appendChild(ol)
+        body.appendChild(pre)
+        body.appendChild(expl)
+        section.appendChild(header)
+        section.appendChild(body)
+        host.appendChild(section)
+      }
+      if (window.Utils && window.Utils.initReveal) window.Utils.initReveal()
+      if (window.Utils && window.Utils.initNavbar) window.Utils.initNavbar()
+    }
+
+    render()
+  </script>
+</body>
+</html>

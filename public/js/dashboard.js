@@ -1,6 +1,6 @@
 import { protectPage, logout } from './auth.js'
 import { auth, db } from './firebase.js'
-import { collection, query, where, getDocs, doc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
+import { collection, query, where, getDocs, doc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js"
 import { formatDate } from './utils.js'
 
 const grid = document.getElementById('reservations')
@@ -27,34 +27,34 @@ async function load() {
   const uid = (auth.currentUser && auth.currentUser.uid) || (JSON.parse(localStorage.getItem('USER') || '{}').uid)
   if (!uid) { grid.innerHTML = ''; empty.style.display = 'block'; if (window.Utils && window.Utils.showToast) window.Utils.showToast('Please login to view reservations', 'warning'); return }
   const q = query(collection(db, 'hotel-bookings'), where('userId', '==', uid))
-  const snap = await getDocs(q)
-  const items = []
-  snap.forEach(d => items.push({ id: d.id, ...d.data() }))
-  grid.innerHTML = ''
-  if (!items.length) {
-    empty.style.display = 'block'
-    if (window.Utils && window.Utils.showToast) window.Utils.showToast('No reservations found', 'info')
-    return
-  }
-  empty.style.display = 'none'
-  items.forEach(r => {
-    const card = document.createElement('div')
-    card.className = 'card reveal'
-    card.innerHTML = `
-      <div class="card-body">
-        <div class="name">${r.hotelName}</div>
-        <div class="meta">
-          <span>Check-in: ${formatDate(r.checkIn)}</span>
-          <span>Check-out: ${formatDate(r.checkOut)}</span>
+  onSnapshot(q, (snap) => {
+    const items = []
+    snap.forEach(d => items.push({ id: d.id, ...d.data() }))
+    grid.innerHTML = ''
+    if (!items.length) {
+      empty.style.display = 'block'
+      return
+    }
+    empty.style.display = 'none'
+    items.forEach(r => {
+      const card = document.createElement('div')
+      card.className = 'card reveal'
+      card.innerHTML = `
+        <div class="card-body">
+          <div class="name">${r.hotelName}</div>
+          <div class="meta">
+            <span>Check-in: ${formatDate(r.checkIn)}</span>
+            <span>Check-out: ${formatDate(r.checkOut)}</span>
+          </div>
+          <div class="actions" style="margin-top:0.5rem">
+            <button class="btn btn-secondary btn-view" data-id="${r.id}">View</button>
+          </div>
         </div>
-        <div class="actions" style="margin-top:0.5rem">
-          <button class="btn btn-secondary btn-view" data-id="${r.id}">View</button>
-        </div>
-      </div>
-    `
-    grid.appendChild(card)
+      `
+      grid.appendChild(card)
+    })
+    if (window.Utils && window.Utils.initReveal) window.Utils.initReveal()
   })
-  if (window.Utils && window.Utils.initReveal) window.Utils.initReveal()
 }
 
 logoutBtn.addEventListener('click', () => {
