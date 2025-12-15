@@ -11,5 +11,5 @@ export const firebaseConfig = {
 export const hotelApiConfig = {
   base: "https://booking-com.p.rapidapi.com",
   host: "booking-com.p.rapidapi.com",
-  key: "066ff7b166msha507e4fa4d3e0a6p10a363jsn214d5941dbb2",
+  key: "5694233d36msh939e7294b01245bp129b2djsna806700b4477",
 };
